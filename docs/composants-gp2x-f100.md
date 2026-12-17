@@ -6,6 +6,8 @@
 
 ## Vue d’ensemble
 
+Les liaisons entre composants, la carte mémoire physique, les GPIO et les interruptions sont représentées dans l’[architecture matérielle](architecture-materielle-gp2x.md).
+
 La GP2X F100 est construite autour du système sur puce **MagicEyes MMSP2 MP2520F**. Ce composant réunit deux cœurs ARM, les contrôleurs mémoire et écran, des fonctions multimédias et de nombreuses interfaces. Il est complété par de la SDRAM, une mémoire NAND, un écran LCD, un codec audio, un contrôleur USB périphérique et un encodeur vidéo analogique.
 
 | Groupe | Caractéristique principale |
@@ -58,6 +60,8 @@ Cette liste décrit les fonctions visibles dans le noyau historique et la docume
 
 La console possède **64 Mio de SDRAM physiques**. Il faut toutefois distinguer la quantité installée de la mémoire présentée au noyau : un journal de démarrage F100 historique annonce seulement **32 Mio à Linux**. L’autre partie peut être réservée par l’organisation mémoire du firmware, les tampons vidéo ou les usages du second cœur.
 
+Le noyau Open2X r376 confirme cette répartition : il ne déclare à Linux que `0x0000_0000`–`0x01FF_FFFF`. Il réserve `0x0200_0000` comme zone tampon et `0x0300_0000` comme fenêtre de 16 Mio de l’ARM940T, où se trouvent aussi les framebuffers et les tampons audio. Voir la [carte mémoire détaillée](architecture-materielle-gp2x.md#3-carte-mémoire-physique-de-la-f100).
+
 La répartition exacte n’est donc pas une constante de toutes les piles logicielles. Un firmware ou un noyau modifié peut employer une autre carte mémoire ; le développement bas niveau doit se fonder sur son propre bootloader, son noyau et son script d’édition de liens plutôt que sur la seule capacité physique.
 
 ### NAND interne
@@ -78,7 +82,7 @@ La F100 utilise un écran **TFT LCD de 3,5 pouces** :
 
 - résolution physique de **320 × 240 pixels** (QVGA) ;
 - couleur **16 bits**, soit jusqu’à 65 536 couleurs ;
-- framebuffer historique couramment configuré en RGB 16 bits ;
+- framebuffer historique couramment configuré en RGB 16 bits ; le noyau r376 pilote la dalle par un bus parallèle **RGB666** (18 bits) ;
 - rétroéclairage piloté par l’électronique de la console ;
 - **aucune dalle tactile** sur la F100.
 
@@ -123,7 +127,7 @@ La F100 se distingue de la F200 par son **joystick numérique**, et non par une 
 | `VOL+`, `VOL−` | Réglage du volume |
 | Interrupteur d’alimentation | Mise sous tension et hors tension matérielle |
 
-Les boutons sont lus par les GPIO du MMSP2 et exposés par le pilote d’entrée GP2X. Les variantes First Edition, Normal Edition et MK2 peuvent différer mécaniquement, en particulier autour du capuchon et du comportement du joystick, sans changer le principe d’une entrée numérique.
+Les boutons sont lus par les GPIO du MMSP2, une broche par contrôle. Le joystick fournit huit contacts directionnels distincts, diagonales comprises ; voir la [table des GPIO](architecture-materielle-gp2x.md#6-entrées-utilisateur-et-gpio). Ils sont exposés par le pilote d’entrée GP2X. Les variantes First Edition, Normal Edition et MK2 peuvent différer mécaniquement, en particulier autour du capuchon et du comportement du joystick, sans changer le principe d’une entrée numérique.
 
 ## Connecteurs et périphériques externes
 
@@ -200,5 +204,6 @@ Avant de remplacer un écran, un codec, une NAND ou un composant d’alimentatio
 - [Wikipedia — GP2X](https://en.wikipedia.org/wiki/GP2X) : synthèse historique et caractéristiques générales, utilisée comme source secondaire.
 - [Référence du port EXT maintenue dans ce dépôt](gp2x-port-ext-reference.md).
 - [Sources techniques pour la migration du firmware F100](sources-techniques-migration-f100.md).
+- [Architecture matérielle de la GP2X](architecture-materielle-gp2x.md) : diagrammes et valeurs relevées dans le noyau Open2X r376, avec empreintes des fichiers.
 
 Aucune console n’a été ouverte ni mesurée pour cette fiche. Les capacités logicielles citées proviennent des sources historiques ; elles ne valent pas validation de chaque firmware, périphérique ou révision matérielle.
