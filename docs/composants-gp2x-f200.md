@@ -49,6 +49,8 @@ Le tactile nécessite :
 - un pilote adapté à la révision ;
 - des données de calibration cohérentes avec l’écran.
 
+Le pilote framebuffer Open2X lit `GPIO_I12` pour choisir entre deux dalles F200, notées « ODT » et « LG Philips » dans le code. Leurs timings diffèrent ; voir l’[architecture matérielle](architecture-materielle-gp2x.md#4-chaîne-daffichage).
+
 Un firmware destiné à une autre révision peut désactiver ou dérégler le tactile. Le « full flash » officiel 4.0.2 est réservé à la F200(B) et ne doit pas être installé sur la F200 d’origine.
 
 Le MMSP2 conserve ses contrôleurs framebuffer et ses fonctions de mise à l’échelle vidéo. La sortie télévision reste disponible via le port EXT et l’encodeur vidéo analogique de la plateforme, avec un câble adapté.
